@@ -4,12 +4,15 @@
   "description": "Purchase requisitions and approvals for store chains, built with SAP CAP and SAPUI5 (Fiori, Horizon)",
   "license": "MIT",
   "private": true,
-  "engines": { "node": ">=20" },
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "start": "cds-serve",
     "watch": "cds watch",
     "test": "node --test test/*.test.js",
-    "build:ui": "ui5 build self-contained --config app/replenish/ui5.yaml --dest app/replenish/dist --clean-dest"
+    "build:ui": "cd app/replenish && ui5 build self-contained --all --dest dist --clean-dest",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@sap/cds": "^10",
@@ -18,17 +21,48 @@
   "devDependencies": {
     "@cap-js/cds-test": "^1",
     "@cap-js/sqlite": "^3",
-    "@sap/cds-dk": "^10"
+    "@playwright/test": "^1.66.0",
+    "@sap/cds-dk": "^10",
+    "@ui5/cli": "^4.1.0"
   },
   "cds": {
     "requires": {
-      "db": { "kind": "sqlite", "credentials": { "url": ":memory:" } },
+      "db": {
+        "kind": "sqlite",
+        "credentials": {
+          "url": ":memory:"
+        }
+      },
       "auth": {
         "kind": "mocked",
         "users": {
-          "amina": { "password": "demo", "roles": ["Requester"], "attr": { "store": "S01" } },
-          "omar": { "password": "demo", "roles": ["Approver"], "attr": { "limit": 5000 } },
-          "sara": { "password": "demo", "roles": ["Approver"], "attr": { "limit": 50000 } }
+          "amina": {
+            "password": "demo",
+            "roles": [
+              "Requester"
+            ],
+            "attr": {
+              "store": "S01"
+            }
+          },
+          "omar": {
+            "password": "demo",
+            "roles": [
+              "Approver"
+            ],
+            "attr": {
+              "limit": 5000
+            }
+          },
+          "sara": {
+            "password": "demo",
+            "roles": [
+              "Approver"
+            ],
+            "attr": {
+              "limit": 50000
+            }
+          }
         }
       }
     }

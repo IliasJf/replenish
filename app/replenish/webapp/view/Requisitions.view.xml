@@ -1,0 +1,36 @@
+<mvc:View controllerName="replenish.app.controller.Requisitions" xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:f="sap.f">
+  <f:DynamicPage id="page" showFooter="false">
+    <f:title>
+      <f:DynamicPageTitle>
+        <f:heading><Title text="My requisitions" /></f:heading>
+        <f:navigationActions><Button icon="sap-icon://nav-back" type="Transparent" tooltip="Back" press=".onBack" /></f:navigationActions>
+        <f:actions>
+          <Button id="newButton" text="New requisition" type="Emphasized" press=".onNew" />
+          <Button text="Order what is low" press=".onFromLowStock" />
+        </f:actions>
+      </f:DynamicPageTitle>
+    </f:title>
+    <f:content>
+      <Table id="table" growing="true" growingThreshold="25" sticky="ColumnHeaders" noDataText="No requisitions yet. Start one with New requisition."
+        items="{ path: 'request>/Requisitions', parameters: { $orderby: 'number desc', $expand: 'store' } }">
+        <columns>
+          <Column><Text text="Requisition" /></Column>
+          <Column><Text text="Status" /></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true"><Text text="Note" /></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true"><Text text="Created" /></Column>
+          <Column hAlign="End"><Text text="Total" /></Column>
+        </columns>
+        <items>
+          <ColumnListItem type="Navigation" press=".onOpen">
+            <ObjectIdentifier title="{ path: 'request>number', targetType: 'any', formatter: '.formatter.requisition' }" text="{request>store/name}" />
+            <ObjectStatus text="{request>status}" state="{ path: 'request>status', targetType: 'any', formatter: '.formatter.statusState' }"
+              icon="{ path: 'request>status', targetType: 'any', formatter: '.formatter.statusIcon' }" />
+            <Text text="{request>note}" maxLines="1" />
+            <Text text="{ path: 'request>createdAt', targetType: 'any', formatter: '.formatter.when' }" />
+            <ObjectNumber number="{ path: 'request>total', targetType: 'any', formatter: '.formatter.money' }" emphasized="true" />
+          </ColumnListItem>
+        </items>
+      </Table>
+    </f:content>
+  </f:DynamicPage>
+</mvc:View>

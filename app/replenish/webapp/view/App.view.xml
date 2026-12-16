@@ -1,0 +1,21 @@
+<mvc:View controllerName="replenish.app.controller.App" displayBlock="true" height="100%"
+  xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:f="sap.f">
+  <Page id="frame" showHeader="false" enableScrolling="false">
+    <customHeader>
+      <Bar />
+    </customHeader>
+    <content>
+      <VBox height="100%" renderType="Bare">
+        <f:ShellBar id="shell" title="Replenish" secondTitle="{session>/role}" homeIcon="./img/logo.svg"
+          homeIconPressed=".onHome" avatarPressed=".onAvatar" showCopilot="false">
+          <f:profile>
+            <Avatar initials="{session>/initials}" tooltip="{session>/name}" />
+          </f:profile>
+        </f:ShellBar>
+        <App id="app" height="100%">
+          <layoutData><FlexItemData growFactor="1" baseSize="0%" /></layoutData>
+        </App>
+      </VBox>
+    </content>
+  </Page>
+</mvc:View>

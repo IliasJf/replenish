@@ -1,0 +1,61 @@
+<mvc:View controllerName="replenish.app.controller.Approvals" xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:f="sap.f">
+  <f:DynamicPage id="page">
+    <f:title>
+      <f:DynamicPageTitle>
+        <f:heading><Title text="Approvals" /></f:heading>
+        <f:navigationActions><Button icon="sap-icon://nav-back" type="Transparent" tooltip="Back" press=".onBack" /></f:navigationActions>
+      </f:DynamicPageTitle>
+    </f:title>
+    <f:header>
+      <f:DynamicPageHeader pinnable="false">
+        <HBox wrap="Wrap" renderType="Bare">
+          <VBox class="sapUiLargeMarginEnd sapUiSmallMarginBottom">
+            <Label text="Waiting" />
+            <ObjectNumber id="waiting" number="{summary>/waiting}" unit="requisitions" emphasized="true" class="sapMObjectNumberLarge" />
+          </VBox>
+          <VBox class="sapUiLargeMarginEnd sapUiSmallMarginBottom">
+            <Label text="Worth" />
+            <ObjectNumber number="{ path: 'summary>/waitingTotal', formatter: '.formatter.money' }" class="sapMObjectNumberLarge" />
+          </VBox>
+          <VBox class="sapUiSmallMarginBottom">
+            <Label text="My limit per requisition" />
+            <ObjectNumber number="{ path: 'summary>/myLimit', formatter: '.formatter.money' }" class="sapMObjectNumberLarge" />
+          </VBox>
+        </HBox>
+      </f:DynamicPageHeader>
+    </f:header>
+    <f:content>
+      <IconTabBar id="tabs" select=".onTab" expandable="false" applyContentPadding="false" headerBackgroundDesign="Transparent">
+        <items>
+          <IconTabFilter key="waiting" text="Waiting" icon="sap-icon://pending" />
+          <IconTabFilter key="decided" text="Decided" icon="sap-icon://complete" />
+        </items>
+        <content>
+          <Table id="inbox" growing="true" sticky="ColumnHeaders" noDataText="Nothing waiting for you."
+            items="{ path: 'approval>/Requisitions', parameters: { $orderby: 'submittedAt', $expand: 'store' }, filters: [{ path: 'status', operator: 'EQ', value1: 'Submitted' }] }">
+            <columns>
+              <Column><Text text="Requisition" /></Column>
+              <Column><Text text="Store" /></Column>
+              <Column minScreenWidth="Tablet" demandPopin="true"><Text text="Requested by" /></Column>
+              <Column minScreenWidth="Tablet" demandPopin="true"><Text text="Submitted" /></Column>
+              <Column><Text text="Status" /></Column>
+              <Column hAlign="End"><Text text="Total" /></Column>
+            </columns>
+            <items>
+              <ColumnListItem type="Navigation" press=".onOpen"
+                highlight="{= Number(%{approval>total}) > Number(${summary>/myLimit}) ? 'Warning' : 'None' }">
+                <ObjectIdentifier title="{ path: 'approval>number', targetType: 'any', formatter: '.formatter.requisition' }" text="{approval>note}" />
+                <Text text="{approval>store/name}" />
+                <Text text="{ path: 'approval>createdBy', formatter: '.formatter.person' }" />
+                <Text text="{ path: 'approval>submittedAt', targetType: 'any', formatter: '.formatter.when' }" />
+                <ObjectStatus text="{approval>status}" state="{ path: 'approval>status', targetType: 'any', formatter: '.formatter.statusState' }" />
+                <ObjectNumber number="{ path: 'approval>total', targetType: 'any', formatter: '.formatter.money' }" emphasized="true"
+                  state="{= Number(%{approval>total}) > Number(${summary>/myLimit}) ? 'Warning' : 'None' }" />
+              </ColumnListItem>
+            </items>
+          </Table>
+        </content>
+      </IconTabBar>
+    </f:content>
+  </f:DynamicPage>
+</mvc:View>

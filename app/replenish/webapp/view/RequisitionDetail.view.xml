@@ -1,0 +1,103 @@
+<mvc:View controllerName="replenish.app.controller.RequisitionDetail" xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:f="sap.f"
+  xmlns:form="sap.ui.layout.form" xmlns:core="sap.ui.core">
+  <f:DynamicPage id="page" showFooter="{ path: 'request>status', targetType: 'any', formatter: '.formatter.isDraft' }">
+    <f:title>
+      <f:DynamicPageTitle>
+        <f:heading><Title text="{ path: 'request>number', targetType: 'any', formatter: '.formatter.requisition' }" /></f:heading>
+        <f:navigationActions><Button icon="sap-icon://nav-back" type="Transparent" tooltip="Back" press=".onBack" /></f:navigationActions>
+        <f:snappedContent><ObjectStatus text="{request>status}" state="{ path: 'request>status', targetType: 'any', formatter: '.formatter.statusState' }" /></f:snappedContent>
+      </f:DynamicPageTitle>
+    </f:title>
+    <f:header>
+      <f:DynamicPageHeader pinnable="false">
+        <HBox wrap="Wrap" renderType="Bare">
+          <VBox class="sapUiMediumMarginEnd sapUiSmallMarginBottom">
+            <Label text="Status" />
+            <ObjectStatus id="status" text="{request>status}" state="{ path: 'request>status', targetType: 'any', formatter: '.formatter.statusState' }"
+              icon="{ path: 'request>status', targetType: 'any', formatter: '.formatter.statusIcon' }" class="sapMObjectStatusLarge" />
+          </VBox>
+          <VBox class="sapUiMediumMarginEnd sapUiSmallMarginBottom">
+            <Label text="Total" />
+            <ObjectNumber id="total" number="{ path: 'request>total', targetType: 'any', formatter: '.formatter.money' }" emphasized="true" class="sapMObjectNumberLarge" />
+          </VBox>
+          <VBox class="sapUiMediumMarginEnd sapUiSmallMarginBottom">
+            <Label text="Store" />
+            <Text text="{request>store/name}, {request>store/city}" />
+          </VBox>
+          <VBox class="sapUiSmallMarginBottom">
+            <Label text="Submitted" />
+            <Text text="{= %{request>submittedAt} ? ${ path: 'request>submittedAt', targetType: 'any', formatter: '.formatter.when' } : 'Not yet' }" />
+          </VBox>
+        </HBox>
+      </f:DynamicPageHeader>
+    </f:header>
+    <f:content>
+      <VBox>
+        <MessageStrip id="rejected" type="Error" showIcon="true" visible="{= %{request>status} === 'Rejected' }"
+          text="Rejected by {request>decidedBy}: {request>rejectionReason}" class="sapUiSmallMarginBottom" />
+        <MessageStrip type="Success" showIcon="true" visible="{= %{request>status} === 'Approved' }"
+          text="Approved by {request>decidedBy}. The purchase orders below went to the suppliers." class="sapUiSmallMarginBottom" />
+
+        <Toolbar visible="{ path: 'request>status', targetType: 'any', formatter: '.formatter.isDraft' }" style="Clear">
+          <Select id="productSelect" width="22rem" forceSelection="false"
+            items="{ path: 'request>/Products', parameters: { $orderby: 'category,name' }, templateShareable: false }">
+            <core:ListItem key="{request>ID}" text="{request>name}" additionalText="{ path: 'request>unitPrice', targetType: 'any', formatter: '.formatter.money' }" />
+          </Select>
+          <StepInput id="addQuantity" value="1" min="1" max="100000" width="9rem" />
+          <Button id="addLine" text="Add line" icon="sap-icon://add" press=".onAddLine" />
+        </Toolbar>
+
+        <Table id="lines" items="{ path: 'request>items', parameters: { $expand: 'product($select=name,category)' }, templateShareable: false }"
+          noDataText="No lines yet. Pick a product above and add it.">
+          <headerToolbar><OverflowToolbar><Title text="Lines" level="H2" /></OverflowToolbar></headerToolbar>
+          <columns>
+            <Column><Text text="Product" /></Column>
+            <Column width="11rem"><Text text="Quantity" /></Column>
+            <Column hAlign="End" minScreenWidth="Tablet" demandPopin="true"><Text text="Unit price" /></Column>
+            <Column hAlign="End"><Text text="Line total" /></Column>
+            <Column width="3.5rem" visible="{ path: 'request>status', targetType: 'any', formatter: '.formatter.isDraft' }" />
+          </columns>
+          <items>
+            <ColumnListItem>
+              <ObjectIdentifier title="{request>product/name}" text="{request>product/category}" />
+              <StepInput value="{ path: 'request>quantity', type: 'sap.ui.model.odata.type.Int32' }" min="1" max="100000"
+                editable="{view>/editable}" change=".onQuantity" />
+              <ObjectNumber number="{ path: 'request>unitPrice', targetType: 'any', formatter: '.formatter.money' }" />
+              <ObjectNumber number="{ path: 'request>lineTotal', targetType: 'any', formatter: '.formatter.money' }" emphasized="true" />
+              <Button icon="sap-icon://decline" type="Transparent" tooltip="Remove line" press=".onRemoveLine" />
+            </ColumnListItem>
+          </items>
+        </Table>
+
+        <form:SimpleForm editable="true" layout="ResponsiveGridLayout" class="rpSection">
+          <Label text="Note for the approver" />
+          <TextArea id="note" value="{request>note}" rows="2" maxLength="500" editable="{view>/editable}" width="100%" />
+        </form:SimpleForm>
+
+        <Table id="orders" visible="{= %{request>status} === 'Approved' }" class="rpSection"
+          items="{ path: 'request>orders', parameters: { $expand: 'supplier', $orderby: 'number' }, templateShareable: false }">
+          <headerToolbar><OverflowToolbar><Title text="Purchase orders" level="H2" /></OverflowToolbar></headerToolbar>
+          <columns>
+            <Column><Text text="Order" /></Column>
+            <Column><Text text="Supplier" /></Column>
+            <Column hAlign="End"><Text text="Total" /></Column>
+          </columns>
+          <items>
+            <ColumnListItem>
+              <ObjectIdentifier title="{ path: 'request>number', targetType: 'any', formatter: '.formatter.order' }" />
+              <Text text="{request>supplier/name}" />
+              <ObjectNumber number="{ path: 'request>total', targetType: 'any', formatter: '.formatter.money' }" />
+            </ColumnListItem>
+          </items>
+        </Table>
+      </VBox>
+    </f:content>
+    <f:footer>
+      <OverflowToolbar>
+        <Button text="Delete draft" type="Transparent" press=".onDelete" />
+        <ToolbarSpacer />
+        <Button id="submit" text="Submit for approval" type="Emphasized" press=".onSubmit" />
+      </OverflowToolbar>
+    </f:footer>
+  </f:DynamicPage>
+</mvc:View>

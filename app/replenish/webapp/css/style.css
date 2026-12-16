@@ -1,0 +1,6 @@
+/* Small additions to the Horizon theme. */
+.rpTiles { display: flex; flex-wrap: wrap; gap: 1rem; }
+.rpTiles .sapMGT { margin: 0; }
+.rpWelcome { margin: 2rem 0 1.25rem; }
+.rpSection { margin-top: 2rem; }
+.rpDemo { margin-top: 2.5rem; max-width: 46rem; }

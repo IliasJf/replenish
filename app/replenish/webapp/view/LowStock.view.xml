@@ -1,0 +1,32 @@
+<mvc:View controllerName="replenish.app.controller.LowStock" xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:f="sap.f">
+  <f:DynamicPage id="page">
+    <f:title>
+      <f:DynamicPageTitle>
+        <f:heading><Title text="Stock in my store" /></f:heading>
+        <f:navigationActions><Button icon="sap-icon://nav-back" type="Transparent" tooltip="Back" press=".onBack" /></f:navigationActions>
+        <f:actions><Button id="orderLow" text="Order what is low" type="Emphasized" press=".onFromLowStock" /></f:actions>
+      </f:DynamicPageTitle>
+    </f:title>
+    <f:content>
+      <Table id="stock" sticky="ColumnHeaders"
+        items="{ path: 'request>/StockLevels', parameters: { $orderby: 'belowReorderPoint desc,productName' } }">
+        <columns>
+          <Column><Text text="Product" /></Column>
+          <Column hAlign="End"><Text text="On hand" /></Column>
+          <Column hAlign="End" minScreenWidth="Tablet" demandPopin="true"><Text text="Reorder at" /></Column>
+          <Column hAlign="End" minScreenWidth="Tablet" demandPopin="true"><Text text="Usual order" /></Column>
+          <Column><Text text="" /></Column>
+        </columns>
+        <items>
+          <ColumnListItem highlight="{= %{request>belowReorderPoint} ? 'Error' : 'None' }">
+            <ObjectIdentifier title="{request>productName}" text="{request>category}" />
+            <ObjectNumber number="{request>onHand}" state="{ path: 'request>belowReorderPoint', targetType: 'any', formatter: '.formatter.stockState' }" emphasized="true" />
+            <Text text="{request>reorderPoint}" />
+            <Text text="{request>reorderQty}" />
+            <ObjectStatus text="{= %{request>belowReorderPoint} ? 'Reorder' : 'OK' }" state="{ path: 'request>belowReorderPoint', targetType: 'any', formatter: '.formatter.stockState' }" />
+          </ColumnListItem>
+        </items>
+      </Table>
+    </f:content>
+  </f:DynamicPage>
+</mvc:View>

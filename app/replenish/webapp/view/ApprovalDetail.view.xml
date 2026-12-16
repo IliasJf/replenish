@@ -1,0 +1,90 @@
+<mvc:View controllerName="replenish.app.controller.ApprovalDetail" xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:f="sap.f">
+  <f:DynamicPage id="page" showFooter="{ path: 'approval>status', targetType: 'any', formatter: '.formatter.isSubmitted' }">
+    <f:title>
+      <f:DynamicPageTitle>
+        <f:heading><Title text="{ path: 'approval>number', targetType: 'any', formatter: '.formatter.requisition' } · {approval>store/name}" /></f:heading>
+        <f:navigationActions><Button icon="sap-icon://nav-back" type="Transparent" tooltip="Back" press=".onBack" /></f:navigationActions>
+      </f:DynamicPageTitle>
+    </f:title>
+    <f:header>
+      <f:DynamicPageHeader pinnable="false">
+        <HBox wrap="Wrap" renderType="Bare">
+          <VBox class="sapUiMediumMarginEnd sapUiSmallMarginBottom">
+            <Label text="Status" />
+            <ObjectStatus id="status" text="{approval>status}" state="{ path: 'approval>status', targetType: 'any', formatter: '.formatter.statusState' }"
+              icon="{ path: 'approval>status', targetType: 'any', formatter: '.formatter.statusIcon' }" class="sapMObjectStatusLarge" />
+          </VBox>
+          <VBox class="sapUiMediumMarginEnd sapUiSmallMarginBottom">
+            <Label text="Total" />
+            <ObjectNumber number="{ path: 'approval>total', targetType: 'any', formatter: '.formatter.money' }" emphasized="true" class="sapMObjectNumberLarge" />
+          </VBox>
+          <VBox class="sapUiMediumMarginEnd sapUiSmallMarginBottom">
+            <Label text="Requested by" />
+            <Text text="{ parts: [{ path: 'approval>createdBy' }, { path: 'approval>store/name' }], formatter: '.formatter.requester' }" />
+          </VBox>
+          <VBox class="sapUiSmallMarginBottom">
+            <Label text="Submitted" />
+            <Text text="{ path: 'approval>submittedAt', targetType: 'any', formatter: '.formatter.when' }" />
+          </VBox>
+        </HBox>
+      </f:DynamicPageHeader>
+    </f:header>
+    <f:content>
+      <VBox>
+        <MessageStrip id="overLimit" type="Warning" showIcon="true" class="sapUiSmallMarginBottom"
+          visible="{= %{approval>status} === 'Submitted' &amp;&amp; Number(%{approval>total}) > Number(${summary>/myLimit}) }"
+          text="This is above your approval limit. A regional manager has to approve it." />
+        <MessageStrip type="Information" showIcon="true" class="sapUiSmallMarginBottom" visible="{= !!%{approval>note} }"
+          text="Note from the store: {approval>note}" />
+        <MessageStrip type="Error" showIcon="true" class="sapUiSmallMarginBottom" visible="{= %{approval>status} === 'Rejected' }"
+          text="Rejected by {approval>decidedBy}: {approval>rejectionReason}" />
+        <MessageStrip type="Success" showIcon="true" class="sapUiSmallMarginBottom" visible="{= %{approval>status} === 'Approved' }"
+          text="Approved by {approval>decidedBy}. Purchase orders were sent to the suppliers below." />
+
+        <Table id="lines" items="{ path: 'approval>items', parameters: { $expand: 'product($select=name,category;$expand=supplier($select=name))' }, templateShareable: false }">
+          <headerToolbar><OverflowToolbar><Title text="Lines" level="H2" /></OverflowToolbar></headerToolbar>
+          <columns>
+            <Column><Text text="Product" /></Column>
+            <Column minScreenWidth="Tablet" demandPopin="true"><Text text="Supplier" /></Column>
+            <Column hAlign="End"><Text text="Quantity" /></Column>
+            <Column hAlign="End" minScreenWidth="Tablet" demandPopin="true"><Text text="Unit price" /></Column>
+            <Column hAlign="End"><Text text="Line total" /></Column>
+          </columns>
+          <items>
+            <ColumnListItem>
+              <ObjectIdentifier title="{approval>product/name}" text="{approval>product/category}" />
+              <Text text="{approval>product/supplier/name}" />
+              <Text text="{approval>quantity}" />
+              <ObjectNumber number="{ path: 'approval>unitPrice', targetType: 'any', formatter: '.formatter.money' }" />
+              <ObjectNumber number="{ path: 'approval>lineTotal', targetType: 'any', formatter: '.formatter.money' }" emphasized="true" />
+            </ColumnListItem>
+          </items>
+        </Table>
+
+        <Table id="orders" visible="{= %{approval>status} === 'Approved' }" class="rpSection"
+          items="{ path: 'approval>orders', parameters: { $expand: 'supplier', $orderby: 'number' }, templateShareable: false }">
+          <headerToolbar><OverflowToolbar><Title text="Purchase orders" level="H2" /></OverflowToolbar></headerToolbar>
+          <columns>
+            <Column><Text text="Order" /></Column>
+            <Column><Text text="Supplier" /></Column>
+            <Column hAlign="End"><Text text="Total" /></Column>
+          </columns>
+          <items>
+            <ColumnListItem>
+              <ObjectIdentifier title="{ path: 'approval>number', targetType: 'any', formatter: '.formatter.order' }" />
+              <Text text="{approval>supplier/name}" />
+              <ObjectNumber number="{ path: 'approval>total', targetType: 'any', formatter: '.formatter.money' }" />
+            </ColumnListItem>
+          </items>
+        </Table>
+      </VBox>
+    </f:content>
+    <f:footer>
+      <OverflowToolbar>
+        <ToolbarSpacer />
+        <Button id="reject" text="Reject" type="Reject" press=".onReject" />
+        <Button id="approve" text="Approve" type="Accept" press=".onApprove" />
+      </OverflowToolbar>
+    </f:footer>
+  </f:DynamicPage>
+</mvc:View>

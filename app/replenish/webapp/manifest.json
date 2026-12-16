@@ -1,0 +1,45 @@
+{
+  "_version": "1.60.0",
+  "sap.app": {
+    "id": "replenish.app",
+    "type": "application",
+    "title": "{{appTitle}}",
+    "i18n": { "bundleName": "replenish.app.i18n.i18n", "supportedLocales": [""], "fallbackLocale": "" },
+    "description": "{{appDescription}}",
+    "applicationVersion": { "version": "1.0.0" },
+    "dataSources": {
+      "request": { "uri": "/odata/v4/request/", "type": "OData", "settings": { "odataVersion": "4.0" } },
+      "approval": { "uri": "/odata/v4/approval/", "type": "OData", "settings": { "odataVersion": "4.0" } }
+    }
+  },
+  "sap.ui": { "technology": "UI5", "deviceTypes": { "desktop": true, "tablet": true, "phone": true } },
+  "sap.ui5": {
+    "dependencies": { "minUI5Version": "1.120.0", "libs": { "sap.m": {}, "sap.f": {}, "sap.ui.layout": {} } },
+    "contentDensities": { "compact": true, "cozy": true },
+    "rootView": { "viewName": "replenish.app.view.App", "type": "XML", "id": "app" },
+    "models": {
+      "i18n": { "type": "sap.ui.model.resource.ResourceModel", "settings": { "bundleName": "replenish.app.i18n.i18n", "supportedLocales": [""], "fallbackLocale": "" } },
+      "request": { "dataSource": "request", "preload": false, "settings": { "operationMode": "Server", "autoExpandSelect": true, "earlyRequests": false, "groupId": "$direct", "updateGroupId": "$auto" } },
+      "approval": { "dataSource": "approval", "preload": false, "settings": { "operationMode": "Server", "autoExpandSelect": true, "earlyRequests": false, "groupId": "$direct" } }
+    },
+    "routing": {
+      "config": { "routerClass": "sap.m.routing.Router", "type": "View", "viewType": "XML", "path": "replenish.app.view", "controlId": "app", "controlAggregation": "pages", "async": true, "bypassed": { "target": "home" } },
+      "routes": [
+        { "name": "home", "pattern": "", "target": "home" },
+        { "name": "requisitions", "pattern": "requisitions", "target": "requisitions" },
+        { "name": "requisition", "pattern": "requisitions/{id}", "target": "requisition" },
+        { "name": "lowStock", "pattern": "low-stock", "target": "lowStock" },
+        { "name": "approvals", "pattern": "approvals", "target": "approvals" },
+        { "name": "approval", "pattern": "approvals/{id}", "target": "approval" }
+      ],
+      "targets": {
+        "home": { "name": "Home", "level": 1 },
+        "requisitions": { "name": "Requisitions", "level": 2 },
+        "requisition": { "name": "RequisitionDetail", "level": 3 },
+        "lowStock": { "name": "LowStock", "level": 2 },
+        "approvals": { "name": "Approvals", "level": 2 },
+        "approval": { "name": "ApprovalDetail", "level": 3 }
+      }
+    }
+  }
+}

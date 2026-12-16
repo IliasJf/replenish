@@ -1,0 +1,6 @@
+{
+  "name": "replenish-app",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Replenish SAPUI5 app (OpenUI5, Horizon theme)"
+}

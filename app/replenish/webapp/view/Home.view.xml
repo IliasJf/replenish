@@ -1,0 +1,44 @@
+<mvc:View controllerName="replenish.app.controller.Home" xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:core="sap.ui.core">
+  <Page id="home" showHeader="false" class="sapUiResponsiveContentPadding">
+    <VBox class="rpWelcome">
+      <Title text="Hello, {session>/name}" level="H1" titleStyle="H2" />
+      <Text text="{session>/role} · {session>/detail}" />
+    </VBox>
+
+    <!-- Store manager -->
+    <FlexBox class="rpTiles" visible="{session>/isRequester}" wrap="Wrap">
+      <GenericTile id="tileMine" header="My requisitions" subheader="Riverside store" press=".go('requisitions')">
+        <TileContent footer="waiting for approval">
+          <NumericContent id="numWaiting" value="{home>/waiting}" icon="sap-icon://pending" withMargin="false" />
+        </TileContent>
+      </GenericTile>
+      <GenericTile id="tileLow" header="Low stock" subheader="Below reorder point" press=".go('lowStock')">
+        <TileContent footer="products">
+          <NumericContent id="numLow" value="{home>/low}" valueColor="Critical" icon="sap-icon://inventory" withMargin="false" />
+        </TileContent>
+      </GenericTile>
+      <GenericTile id="tileFromLow" header="Order what is low" subheader="Usual quantities" press=".onFromLowStock">
+        <TileContent footer="one click">
+          <ImageContent src="sap-icon://cart-3" />
+        </TileContent>
+      </GenericTile>
+    </FlexBox>
+
+    <!-- Approvers -->
+    <FlexBox class="rpTiles" visible="{session>/isApprover}" wrap="Wrap">
+      <GenericTile id="tileInbox" header="Approvals inbox" subheader="Submitted requisitions" press=".go('approvals')">
+        <TileContent footer="{= ${home>/waitingTotal} ? 'worth ' + ${home>/waitingTotalText} : 'nothing waiting' }">
+          <NumericContent id="numInbox" value="{home>/inbox}" valueColor="Critical" icon="sap-icon://inbox" withMargin="false" />
+        </TileContent>
+      </GenericTile>
+      <GenericTile id="tileLimit" header="My approval limit" subheader="Per requisition" press=".go('approvals')">
+        <TileContent footer="higher amounts go to a regional manager">
+          <NumericContent value="{home>/limitShort}" scale="{home>/limitScale}" icon="sap-icon://money-bills" withMargin="false" />
+        </TileContent>
+      </GenericTile>
+    </FlexBox>
+
+    <MessageStrip class="rpDemo" showIcon="true" type="Information"
+      text="Demo: this is how each person sees Replenish. Switch user with the round picture at the top right: Amina raises requisitions for her store; Omar and Sara approve them, each up to their own limit." />
+  </Page>
+</mvc:View>
