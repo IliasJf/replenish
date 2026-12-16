@@ -37,9 +37,9 @@
         <MessageStrip type="Information" showIcon="true" class="sapUiSmallMarginBottom" visible="{= !!%{approval>note} }"
           text="Note from the store: {approval>note}" />
         <MessageStrip type="Error" showIcon="true" class="sapUiSmallMarginBottom" visible="{= %{approval>status} === 'Rejected' }"
-          text="Rejected by {approval>decidedBy}: {approval>rejectionReason}" />
+          text="{ parts: [{ path: 'approval>decidedBy', targetType: 'any' }, { path: 'approval>rejectionReason', targetType: 'any' }], formatter: '.formatter.rejectedBy' }" />
         <MessageStrip type="Success" showIcon="true" class="sapUiSmallMarginBottom" visible="{= %{approval>status} === 'Approved' }"
-          text="Approved by {approval>decidedBy}. Purchase orders were sent to the suppliers below." />
+          text="{ parts: [{ path: 'approval>decidedBy', targetType: 'any' }, { value: 'Purchase orders were sent to the suppliers below.' }], formatter: '.formatter.approvedBy' }" />
 
         <Table id="lines" items="{ path: 'approval>items', parameters: { $expand: 'product($select=name,category;$expand=supplier($select=name))' }, templateShareable: false }">
           <headerToolbar><OverflowToolbar><Title text="Lines" level="H2" /></OverflowToolbar></headerToolbar>

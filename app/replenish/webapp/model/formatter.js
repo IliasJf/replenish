@@ -4,7 +4,7 @@ sap.ui.define(["replenish/app/model/session"], function (session) {
   var euros = new Intl.NumberFormat("en-IE", { style: "currency", currency: "EUR" });
   var dateTime = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 
-  return {
+  var api = {
     money: function (value) { return value === null || value === undefined ? "" : euros.format(Number(value)); },
     requisition: function (number) { return number ? "REQ-" + number : ""; },
     order: function (number) { return number ? "PO-" + number : ""; },
@@ -23,8 +23,16 @@ sap.ui.define(["replenish/app/model/session"], function (session) {
       var user = session.users().find(function (u) { return u.username === username; });
       return (user ? user.name : (username || "")) + (store ? ", " + store : "");
     },
+    approvedBy: function (username, target) {
+      return "Approved by " + api.person(username) + ". " + target;
+    },
+    rejectedBy: function (username, reason) {
+      return "Rejected by " + api.person(username) + ": " + (reason || "");
+    },
     isDraft: function (status) { return status === "Draft"; },
     isSubmitted: function (status) { return status === "Submitted"; },
     stockState: function (below) { return below ? "Error" : "Success"; }
   };
+
+  return api;
 });

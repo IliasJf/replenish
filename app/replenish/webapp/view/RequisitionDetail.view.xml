@@ -34,9 +34,9 @@
     <f:content>
       <VBox>
         <MessageStrip id="rejected" type="Error" showIcon="true" visible="{= %{request>status} === 'Rejected' }"
-          text="Rejected by {request>decidedBy}: {request>rejectionReason}" class="sapUiSmallMarginBottom" />
+          text="{ parts: [{ path: 'request>decidedBy', targetType: 'any' }, { path: 'request>rejectionReason', targetType: 'any' }], formatter: '.formatter.rejectedBy' }" class="sapUiSmallMarginBottom" />
         <MessageStrip type="Success" showIcon="true" visible="{= %{request>status} === 'Approved' }"
-          text="Approved by {request>decidedBy}. The purchase orders below went to the suppliers." class="sapUiSmallMarginBottom" />
+          text="{ parts: [{ path: 'request>decidedBy', targetType: 'any' }, { value: 'The purchase orders below went to the suppliers.' }], formatter: '.formatter.approvedBy' }" class="sapUiSmallMarginBottom" />
 
         <Toolbar visible="{ path: 'request>status', targetType: 'any', formatter: '.formatter.isDraft' }" style="Clear">
           <Select id="productSelect" width="22rem" forceSelection="false"
