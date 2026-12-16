@@ -1,0 +1,11 @@
+ID;name;category;unitPrice;supplier_ID
+P1001;Whole milk 1 L;Dairy;0.72;SP01
+P1002;Greek yoghurt 500 g;Dairy;1.35;SP01
+P1003;Butter 250 g;Dairy;1.90;SP01
+P2001;Sparkling water 1.5 L;Beverages;0.38;SP02
+P2002;Orange juice 1 L;Beverages;1.10;SP02
+P2003;Cola 6 × 330 ml;Beverages;2.95;SP02
+P3001;Sourdough loaf;Bakery;1.60;SP03
+P3002;Croissants × 6;Bakery;2.20;SP03
+P4001;Dish soap 750 ml;Household;1.25;SP04
+P4002;Paper towels × 4;Household;2.40;SP04

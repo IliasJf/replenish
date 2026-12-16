@@ -1,0 +1,7 @@
+node_modules/
+app/replenish/dist/
+gen/
+*.sqlite
+*.db
+.DS_Store
+mta_archives/
