@@ -1,0 +1,17 @@
+{
+  "routes": [
+    {
+      "source": "^/replenish/(.*)$",
+      "target": "$1",
+      "localDir": "replenish",
+      "authenticationType": "xsuaa"
+    },
+    {
+      "source": "^/(.*)$",
+      "target": "$1",
+      "destination": "srv-api",
+      "csrfProtection": true
+    }
+  ],
+  "welcomeFile": "/replenish/index.html"
+}

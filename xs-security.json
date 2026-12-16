@@ -1,0 +1,54 @@
+{
+  "scopes": [
+    {
+      "name": "$XSAPPNAME.Approver",
+      "description": "Approver"
+    },
+    {
+      "name": "$XSAPPNAME.Requester",
+      "description": "Requester"
+    }
+  ],
+  "attributes": [
+    {
+      "name": "store",
+      "description": "store",
+      "valueType": "s",
+      "valueRequired": false
+    },
+    {
+      "name": "limit",
+      "description": "Approval limit per requisition, in euros",
+      "valueType": "s",
+      "valueRequired": false
+    }
+  ],
+  "role-templates": [
+    {
+      "name": "Approver",
+      "description": "Approves requisitions up to their limit",
+      "scope-references": [
+        "$XSAPPNAME.Approver"
+      ],
+      "attribute-references": []
+    },
+    {
+      "name": "Requester",
+      "description": "Raises requisitions for their store",
+      "scope-references": [
+        "$XSAPPNAME.Requester"
+      ],
+      "attribute-references": []
+    },
+    {
+      "name": "userattributes",
+      "description": "The user's store and approval limit",
+      "default-role-name": "Attributes of a User",
+      "scope-references": [],
+      "attribute-references": [
+        "store",
+        "limit"
+      ]
+    }
+  ]
+}

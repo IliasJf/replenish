@@ -1,7 +1,7 @@
 <mvc:View controllerName="replenish.app.controller.Home" xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:core="sap.ui.core">
   <Page id="home" showHeader="false" class="sapUiResponsiveContentPadding">
     <VBox class="rpWelcome">
-      <Title text="Hello, {session>/name}" level="H1" titleStyle="H2" />
+      <Title text="{= ${session>/name} ? 'Hello, ' + ${session>/name} : 'Hello' }" level="H1" titleStyle="H2" />
       <Text text="{session>/role} · {session>/detail}" />
     </VBox>
 
@@ -38,7 +38,7 @@
       </GenericTile>
     </FlexBox>
 
-    <MessageStrip class="rpDemo" showIcon="true" type="Information"
+    <MessageStrip class="rpDemo" showIcon="true" type="Information" visible="{= !!${session>/username} }"
       text="Demo: this is how each person sees Replenish. Switch user with the round picture at the top right: Amina raises requisitions for her store; Omar and Sara approve them, each up to their own limit." />
   </Page>
 </mvc:View>

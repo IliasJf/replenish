@@ -5,3 +5,6 @@ gen/
 *.db
 .DS_Store
 mta_archives/
+
+.deploy/app-router/replenish/
+.deploy/app-router/node_modules/

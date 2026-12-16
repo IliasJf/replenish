@@ -1,0 +1,29 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Business rules (CAP services)
+        run: npm test
+      - name: Build the SAPUI5 app
+        run: npm run build:ui
+      - name: Install a browser for the UI tests
+        run: npx playwright install --with-deps chromium
+      - name: The Fiori app in a browser
+        run: npm run test:e2e
+        env:
+          CI: "1"
+      - name: Production build for SAP BTP
+        run: npx cds build --production
