@@ -26,13 +26,13 @@ Before building the workflow I looked at what people who run requisition approva
 | What people need | In Replenish |
 |---|---|
 | Approval routed by amount, so small orders don't wait for senior people | Each requisition goes to the approver with the lowest limit that covers it |
-| One place to see what waits on me, and what is getting old | **Mine** tab, *Waiting* column coloured after 2 and 5 days |
+| One place to see what waits on me, and what is getting old | **Mine** tab, *Waiting* column turns amber after a day and red after three |
 | A way to hand it on when someone is away or knows better | **Forward** with a note |
 | An audit trail: who did what, when | History on every requisition: created, submitted, forwarded, approved, rejected, revised |
 | Budget control at the moment of approving, not at month end | Budget check against the store's monthly budget |
 | Catching duplicate orders | Warning when the same products are already waiting for the store |
 | Not starting again after a rejection | Revise and resend keeps the lines |
-| Knowing when it's needed | Needed-by date, overdue shown in red |
+| Knowing when it's needed | Needed-by date, shown in red when it is due and still waiting |
 
 The rules live on the server, where nobody can get around them:
 
