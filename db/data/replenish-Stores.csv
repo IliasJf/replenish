@@ -1,4 +1,4 @@
-ID;name;city
-S01;Riverside;Lyon
-S02;Old Town;Porto
-S03;Harbour Point;Hamburg
+ID;name;city;monthlyBudget
+S01;Riverside;Lyon;12000
+S02;Old Town;Porto;9000
+S03;Harbour Point;Hamburg;15000

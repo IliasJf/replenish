@@ -13,21 +13,31 @@ sap.ui.define([
 
     _refresh: function () {
       var summary = this.getView().getModel("summary");
+      var view = this;
       this.model("approval").bindContext("/inboxSummary()").requestObject().then(function (s) {
         summary.setData(s);
+        view._applyTab(view.byId("tabs").getSelectedKey() || "mine");
       }).catch(this.showError.bind(this));
-      this.byId("inbox").getBinding("items").refresh();
+    },
+
+    /** Assigned to me (the default), all waiting, or already decided. */
+    _applyTab: function (key) {
+      var me = this.getView().getModel("summary").getProperty("/me");
+      var binding = this.byId("inbox").getBinding("items");
+      var filters = {
+        mine: [new Filter("status", "EQ", "Submitted"), new Filter("assignedTo_ID", "EQ", me)],
+        waiting: [new Filter("status", "EQ", "Submitted")],
+        decided: [new Filter("status", "NE", "Submitted")]
+      }[key];
+      binding.filter(new Filter({ filters: filters, and: true }));
+      binding.changeParameters({ $orderby: key === "decided" ? "decidedAt desc" : "submittedAt" });
+      if (binding.isSuspended()) binding.resume(); else binding.refresh();
+      this.byId("inbox").setNoDataText({ mine: "Nothing assigned to you. Well done.", waiting: "Nothing waiting.", decided: "No decisions yet." }[key]);
     },
 
     onBack: function () { this.router().navTo("home"); },
 
-    onTab: function (event) {
-      var decided = event.getParameter("key") === "decided";
-      var binding = this.byId("inbox").getBinding("items");
-      binding.filter(decided ? new Filter("status", "NE", "Submitted") : new Filter("status", "EQ", "Submitted"));
-      binding.changeParameters({ $orderby: decided ? "decidedAt desc" : "submittedAt" });
-      this.byId("inbox").setNoDataText(decided ? "No decisions yet." : "Nothing waiting for you.");
-    },
+    onTab: function (event) { this._applyTab(event.getParameter("key")); },
 
     onOpen: function (event) {
       this.router().navTo("approval", { id: event.getSource().getBindingContext("approval").getProperty("ID") });

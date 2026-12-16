@@ -4,9 +4,17 @@ using { cuid, managed, Currency } from '@sap/cds/common';
 
 /** A store in the chain. Requisitions are raised per store. */
 entity Stores {
-  key ID   : String(3);
-      name : String(80) not null;
-      city : String(60);
+  key ID            : String(3);
+      name          : String(80) not null;
+      city          : String(60);
+      monthlyBudget : Decimal(12, 2) default 0;   // spending the store may commit per month
+}
+
+/** People who approve requisitions, and up to what amount. Routing picks the one whose limit fits. */
+entity Approvers {
+  key ID    : String(60);                          // the user's sign-in name
+      name  : String(80) not null;
+      limit : Decimal(12, 2) not null;
 }
 
 entity Suppliers {
@@ -32,6 +40,15 @@ entity StockLevels {
       reorderQty   : Integer not null default 0;   // usual quantity to order
 }
 
+type HistoryAction : String enum {
+  Created;
+  Submitted;
+  Forwarded;
+  Approved;
+  Rejected;
+  Revised;
+}
+
 type RequisitionStatus : String enum {
   Draft;
   Submitted;
@@ -45,14 +62,27 @@ entity Requisitions : cuid, managed {
   store           : Association to Stores not null;
   status          : RequisitionStatus default 'Draft';
   note            : String(500);
+  neededBy        : Date;                          // when the goods must be in the store
   total           : Decimal(12, 2) default 0;      // always computed on the server
   currency        : Currency default 'EUR';
   submittedAt     : Timestamp;
+  assignedTo      : Association to Approvers;      // whose inbox it is in
+  duplicates      : String(500);                   // products already waiting in another requisition of this store
   decidedBy       : String(60);
   decidedAt       : Timestamp;
   rejectionReason : String(500);
   items           : Composition of many RequisitionItems on items.parent = $self;
+  history         : Composition of many RequisitionHistory on history.parent = $self;
   orders          : Association to many PurchaseOrders on orders.requisition = $self;
+}
+
+/** Who did what, when, and why: the audit trail of a requisition. */
+entity RequisitionHistory : cuid {
+  parent : Association to Requisitions not null;
+  at     : Timestamp @cds.on.insert: $now;
+  actor  : String(60);                            // who did it
+  action : HistoryAction not null;
+  note   : String(500);
 }
 
 entity RequisitionItems : cuid {

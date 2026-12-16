@@ -1,13 +1,14 @@
 sap.ui.define([
   "replenish/app/controller/BaseController",
   "sap/ui/model/json/JSONModel",
-  "sap/m/MessageBox"
-], function (BaseController, JSONModel, MessageBox) {
+  "sap/m/MessageBox",
+  "replenish/app/model/formatter"
+], function (BaseController, JSONModel, MessageBox, formatter) {
   "use strict";
 
   return BaseController.extend("replenish.app.controller.RequisitionDetail", {
     onInit: function () {
-      this.getView().setModel(new JSONModel({ editable: false }), "view");
+      this.getView().setModel(new JSONModel({ editable: false, today: new Date() }), "view");
       this.router().getRoute("requisition").attachPatternMatched(this._show, this);
     },
 
@@ -16,7 +17,7 @@ sap.ui.define([
       this.getView().bindElement({
         path: "/Requisitions(" + id + ")",
         model: "request",
-        parameters: { $expand: "store" },
+        parameters: { $expand: "store,assignedTo" },
         events: { dataReceived: this._statusChanged.bind(this), change: this._statusChanged.bind(this) }
       });
       this.byId("productSelect").setSelectedKey(null);
@@ -63,7 +64,19 @@ sap.ui.define([
       var action = this.model("request").bindContext("RequestService.submit(...)", context);
       var toast = this.toast.bind(this);
       action.invoke().then(function () {
-        toast("Sent for approval");
+        // The action returns the requisition, including who it was routed to.
+        var routed = action.getBoundContext().getProperty("assignedTo_ID");
+        toast(routed ? "Sent to " + formatter.person(routed) + " for approval" : "Sent for approval");
+        return context.refresh();
+      }).catch(this.showError.bind(this));
+    },
+
+    onRevise: function () {
+      var context = this._context();
+      var action = this.model("request").bindContext("RequestService.revise(...)", context);
+      var toast = this.toast.bind(this);
+      action.invoke().then(function () {
+        toast("Back to draft: change it and submit again");
         return context.refresh();
       }).catch(this.showError.bind(this));
     },

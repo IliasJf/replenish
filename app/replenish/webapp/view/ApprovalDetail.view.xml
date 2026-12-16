@@ -22,9 +22,19 @@
             <Label text="Requested by" />
             <Text text="{ parts: [{ path: 'approval>createdBy' }, { path: 'approval>store/name' }], formatter: '.formatter.requester' }" />
           </VBox>
-          <VBox class="sapUiSmallMarginBottom">
+          <VBox class="sapUiMediumMarginEnd sapUiSmallMarginBottom">
             <Label text="Submitted" />
-            <Text text="{ path: 'approval>submittedAt', targetType: 'any', formatter: '.formatter.when' }" />
+            <ObjectStatus text="{ path: 'approval>submittedAt', targetType: 'any', formatter: '.formatter.when' }"
+              state="{ path: 'approval>submittedAt', targetType: 'any', formatter: '.formatter.waitingState' }" />
+          </VBox>
+          <VBox class="sapUiMediumMarginEnd sapUiSmallMarginBottom">
+            <Label text="Needed by" />
+            <ObjectStatus text="{ path: 'approval>neededBy', targetType: 'any', formatter: '.formatter.dayOrNone' }"
+              state="{ parts: [{ path: 'approval>neededBy', targetType: 'any' }, { path: 'approval>status', targetType: 'any' }], formatter: '.formatter.neededState' }" />
+          </VBox>
+          <VBox class="sapUiSmallMarginBottom">
+            <Label text="With" />
+            <Text id="assignedTo" text="{approval>assignedTo/name}" />
           </VBox>
         </HBox>
       </f:DynamicPageHeader>
@@ -34,12 +44,20 @@
         <MessageStrip id="overLimit" type="Warning" showIcon="true" class="sapUiSmallMarginBottom"
           visible="{= %{approval>status} === 'Submitted' &amp;&amp; Number(%{approval>total}) > Number(${summary>/myLimit}) }"
           text="This is above your approval limit. A regional manager has to approve it." />
+        <MessageStrip id="duplicates" type="Warning" showIcon="true" class="sapUiSmallMarginBottom"
+          visible="{= %{approval>status} === 'Submitted' &amp;&amp; !!%{approval>duplicates} }"
+          text="Possible duplicate. This store already has these waiting: {approval>duplicates}" />
         <MessageStrip type="Information" showIcon="true" class="sapUiSmallMarginBottom" visible="{= !!%{approval>note} }"
           text="Note from the store: {approval>note}" />
         <MessageStrip type="Error" showIcon="true" class="sapUiSmallMarginBottom" visible="{= %{approval>status} === 'Rejected' }"
           text="{ parts: [{ path: 'approval>decidedBy', targetType: 'any' }, { path: 'approval>rejectionReason', targetType: 'any' }], formatter: '.formatter.rejectedBy' }" />
         <MessageStrip type="Success" showIcon="true" class="sapUiSmallMarginBottom" visible="{= %{approval>status} === 'Approved' }"
           text="{ parts: [{ path: 'approval>decidedBy', targetType: 'any' }, { value: 'Purchase orders were sent to the suppliers below.' }], formatter: '.formatter.approvedBy' }" />
+
+        <VBox id="budget" class="sapUiSmallMarginBottom" visible="{= %{approval>status} === 'Submitted' }">
+          <Label text="{= 'Monthly budget of the store: ' + ${budget>/budgetText} + ' · already committed ' + ${budget>/committedText} + ' · left after this one ' + ${budget>/remainingText} }" />
+          <ProgressIndicator id="budgetBar" percentValue="{budget>/percent}" displayValue="{budget>/percentText}" state="{budget>/state}" showValue="true" />
+        </VBox>
 
         <Table id="lines" items="{ path: 'approval>items', parameters: { $expand: 'product($select=name,category;$expand=supplier($select=name))' }, templateShareable: false }">
           <headerToolbar><OverflowToolbar><Title text="Lines" level="H2" /></OverflowToolbar></headerToolbar>
@@ -61,6 +79,14 @@
           </items>
         </Table>
 
+        <List id="history" class="rpSection" headerText="History" showSeparators="Inner"
+          items="{ path: 'approval>history', parameters: { $orderby: 'at desc' }, templateShareable: false }">
+          <StandardListItem
+            title="{ parts: [{ path: 'approval>action', targetType: 'any' }, { path: 'approval>actor', targetType: 'any' }], formatter: '.formatter.historyTitle' }"
+            description="{approval>note}" info="{ path: 'approval>at', targetType: 'any', formatter: '.formatter.when' }"
+            icon="{ path: 'approval>action', targetType: 'any', formatter: '.formatter.historyIcon' }" />
+        </List>
+
         <Table id="orders" visible="{= %{approval>status} === 'Approved' }" class="rpSection"
           items="{ path: 'approval>orders', parameters: { $expand: 'supplier', $orderby: 'number' }, templateShareable: false }">
           <headerToolbar><OverflowToolbar><Title text="Purchase orders" level="H2" /></OverflowToolbar></headerToolbar>
@@ -81,6 +107,7 @@
     </f:content>
     <f:footer>
       <OverflowToolbar>
+        <Button id="forward" text="Forward" icon="sap-icon://forward" press=".onForward" />
         <ToolbarSpacer />
         <Button id="reject" text="Reject" type="Reject" press=".onReject" />
         <Button id="approve" text="Approve" type="Accept" press=".onApprove" />

@@ -27,17 +27,20 @@
     <f:content>
       <IconTabBar id="tabs" select=".onTab" expandable="false" applyContentPadding="false" headerBackgroundDesign="Transparent">
         <items>
-          <IconTabFilter key="waiting" text="Waiting" icon="sap-icon://pending" />
+          <IconTabFilter key="mine" text="Mine" count="{summary>/mine}" icon="sap-icon://employee" />
+          <IconTabFilter key="waiting" text="All waiting" count="{summary>/waiting}" icon="sap-icon://pending" />
           <IconTabFilter key="decided" text="Decided" icon="sap-icon://complete" />
         </items>
         <content>
           <Table id="inbox" growing="true" sticky="ColumnHeaders" noDataText="Nothing waiting for you."
-            items="{ path: 'approval>/Requisitions', parameters: { $orderby: 'submittedAt', $expand: 'store' }, filters: [{ path: 'status', operator: 'EQ', value1: 'Submitted' }] }">
+            items="{ path: 'approval>/Requisitions', parameters: { $orderby: 'submittedAt', $expand: 'store,assignedTo' }, filters: [{ path: 'status', operator: 'EQ', value1: 'Submitted' }], suspended: true }">
             <columns>
               <Column><Text text="Requisition" /></Column>
               <Column><Text text="Store" /></Column>
               <Column minScreenWidth="Tablet" demandPopin="true"><Text text="Requested by" /></Column>
-              <Column minScreenWidth="Tablet" demandPopin="true"><Text text="Submitted" /></Column>
+              <Column minScreenWidth="Tablet" demandPopin="true"><Text text="Waiting" /></Column>
+              <Column minScreenWidth="Tablet" demandPopin="true"><Text text="Needed by" /></Column>
+              <Column minScreenWidth="Desktop" demandPopin="true"><Text text="With" /></Column>
               <Column><Text text="Status" /></Column>
               <Column hAlign="End"><Text text="Total" /></Column>
             </columns>
@@ -47,7 +50,11 @@
                 <ObjectIdentifier title="{ path: 'approval>number', targetType: 'any', formatter: '.formatter.requisition' }" text="{approval>note}" />
                 <Text text="{approval>store/name}" />
                 <Text text="{ path: 'approval>createdBy', formatter: '.formatter.person' }" />
-                <Text text="{ path: 'approval>submittedAt', targetType: 'any', formatter: '.formatter.when' }" />
+                <ObjectStatus text="{ path: 'approval>submittedAt', targetType: 'any', formatter: '.formatter.waiting' }"
+                  state="{ path: 'approval>submittedAt', targetType: 'any', formatter: '.formatter.waitingState' }" />
+                <ObjectStatus text="{ path: 'approval>neededBy', targetType: 'any', formatter: '.formatter.day' }"
+                  state="{ parts: [{ path: 'approval>neededBy', targetType: 'any' }, { path: 'approval>status', targetType: 'any' }], formatter: '.formatter.neededState' }" />
+                <Text text="{approval>assignedTo/name}" />
                 <ObjectStatus text="{approval>status}" state="{ path: 'approval>status', targetType: 'any', formatter: '.formatter.statusState' }" />
                 <ObjectNumber number="{ path: 'approval>total', targetType: 'any', formatter: '.formatter.money' }" emphasized="true"
                   state="{= Number(%{approval>total}) > Number(${summary>/myLimit}) ? 'Warning' : 'None' }" />

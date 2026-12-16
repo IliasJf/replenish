@@ -8,3 +8,5 @@ mta_archives/
 
 .deploy/app-router/replenish/
 .deploy/app-router/node_modules/
+test-results/
+playwright-report/

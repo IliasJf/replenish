@@ -10,11 +10,15 @@ service RequestService {
 
   @restrict: [{ grant: '*', where: 'store_ID = $user.store' }]
   entity Requisitions as projection on db.Requisitions actions {
-    /** Send a draft for approval. It must have at least one line. */
+    /** Send a draft for approval. It must have at least one line. It goes to the approver whose limit fits. */
     action submit() returns Requisitions;
+    /** Take a rejected requisition back to draft, to change it and send it again. */
+    action revise() returns Requisitions;
   };
 
   entity RequisitionItems as projection on db.RequisitionItems;
+  @readonly entity RequisitionHistory as projection on db.RequisitionHistory;
+  @readonly entity Approvers as projection on db.Approvers;
 
   @readonly entity Products  as projection on db.Products;
   @readonly entity Stores    as projection on db.Stores;

@@ -1,6 +1,6 @@
 <mvc:View controllerName="replenish.app.controller.RequisitionDetail" xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:f="sap.f"
   xmlns:form="sap.ui.layout.form" xmlns:core="sap.ui.core">
-  <f:DynamicPage id="page" showFooter="{ path: 'request>status', targetType: 'any', formatter: '.formatter.isDraft' }">
+  <f:DynamicPage id="page" showFooter="{= %{request>status} === 'Draft' || %{request>status} === 'Rejected' }">
     <f:title>
       <f:DynamicPageTitle>
         <f:heading><Title text="{ path: 'request>number', targetType: 'any', formatter: '.formatter.requisition' }" /></f:heading>
@@ -23,6 +23,14 @@
           <VBox class="sapUiMediumMarginEnd sapUiSmallMarginBottom">
             <Label text="Store" />
             <Text text="{request>store/name}, {request>store/city}" />
+          </VBox>
+          <VBox class="sapUiMediumMarginEnd sapUiSmallMarginBottom" visible="{= !!%{request>assignedTo_ID} }">
+            <Label text="With" />
+            <Text id="assignedTo" text="{request>assignedTo/name}" />
+          </VBox>
+          <VBox class="sapUiMediumMarginEnd sapUiSmallMarginBottom">
+            <Label text="Needed by" />
+            <Text text="{ path: 'request>neededBy', targetType: 'any', formatter: '.formatter.dayOrNone' }" />
           </VBox>
           <VBox class="sapUiSmallMarginBottom">
             <Label text="Submitted" />
@@ -70,9 +78,20 @@
         </Table>
 
         <form:SimpleForm editable="true" layout="ResponsiveGridLayout" class="rpSection">
+          <Label text="Needed by" />
+          <DatePicker id="neededBy" value="{ path: 'request>neededBy', type: 'sap.ui.model.odata.type.Date' }" editable="{view>/editable}"
+            minDate="{view>/today}" width="14rem" placeholder="When must it be in the store?" />
           <Label text="Note for the approver" />
           <TextArea id="note" value="{request>note}" rows="2" maxLength="500" editable="{view>/editable}" width="100%" />
         </form:SimpleForm>
+
+        <List id="history" class="rpSection" headerText="History" showSeparators="Inner"
+          items="{ path: 'request>history', parameters: { $orderby: 'at desc' }, templateShareable: false }">
+          <StandardListItem
+            title="{ parts: [{ path: 'request>action', targetType: 'any' }, { path: 'request>actor', targetType: 'any' }], formatter: '.formatter.historyTitle' }"
+            description="{request>note}" info="{ path: 'request>at', targetType: 'any', formatter: '.formatter.when' }"
+            icon="{ path: 'request>action', targetType: 'any', formatter: '.formatter.historyIcon' }" />
+        </List>
 
         <Table id="orders" visible="{= %{request>status} === 'Approved' }" class="rpSection"
           items="{ path: 'request>orders', parameters: { $expand: 'supplier', $orderby: 'number' }, templateShareable: false }">
@@ -94,9 +113,10 @@
     </f:content>
     <f:footer>
       <OverflowToolbar>
-        <Button text="Delete draft" type="Transparent" press=".onDelete" />
+        <Button text="Delete draft" type="Transparent" press=".onDelete" visible="{= %{request>status} === 'Draft' }" />
         <ToolbarSpacer />
-        <Button id="submit" text="Submit for approval" type="Emphasized" press=".onSubmit" />
+        <Button id="revise" text="Revise and resend" type="Emphasized" press=".onRevise" visible="{= %{request>status} === 'Rejected' }" />
+        <Button id="submit" text="Submit for approval" type="Emphasized" press=".onSubmit" visible="{= %{request>status} === 'Draft' }" />
       </OverflowToolbar>
     </f:footer>
   </f:DynamicPage>
